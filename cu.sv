@@ -16,8 +16,8 @@
 
 module NT12193_CU#(
     parameter init = 0,
-    parameter vendor = 0; // (0 = NULL)
-    parameter model = 0; // (0 = NULL)
+    parameter vendor = 0, // (0 = NULL)
+    parameter model = 0, // (0 = NULL)
     parameter std = 0 // (0 = NULL)
 )(
     // System
@@ -35,7 +35,6 @@ module NT12193_CU#(
     reg [15:0] val;
     reg [15:0] prm;
     reg [15:0] p;
-    reg x;
     reg [15:0] tmp [8];
 
     reg ready;
@@ -192,7 +191,7 @@ module NT12193_CU#(
                                 16'h0001: val <= model; // MDL
                                 16'h0002: val <= std; // STD
                                 16'h0003: val <= 1; // FMT (0 = NULL; 1 = NT12193_CU)
-                                16'h0001: val <= 8; // CNT (0 = NULL)
+                                16'h0004: val <= 8; // CNT (0 = NULL)
                                 default: val <= 0; // UNK
                             endcase
                             ready <= 0;
@@ -229,6 +228,5 @@ module NT12193_CU#(
             p <= init;
             req <= 0;
             ready <= 0; 
-            x <= 0;
         end
 endmodule

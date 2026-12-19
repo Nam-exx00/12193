@@ -19,6 +19,7 @@
 
 ## Map
 
+- `.gitignore`: Ignored Files & Directories
 - `cu.sv`: The Source Code
 - `README.md`: This File
 - `DATE`: Create Date
