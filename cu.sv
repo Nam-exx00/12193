@@ -16,6 +16,8 @@
 
 module NT12193_CU#(
     parameter init = 0,
+    parameter vendor = 0; // (0 = NULL)
+    parameter model = 0; // (0 = NULL)
     parameter std = 0 // (0 = NULL)
 )(
     // System
@@ -184,19 +186,18 @@ module NT12193_CU#(
                                 req <= 1;
                             end
                         end
-                        8'h14: begin // STD
-                            val <= std;
-                            ready <= 0; 
+                        8'h14: begin
+                            case (val) // INF
+                                16'h0000: val <= vendor; // VDR
+                                16'h0001: val <= model; // MDL
+                                16'h0002: val <= std; // STD
+                                16'h0003: val <= 1; // FMT (0 = NULL; 1 = NT12193_CU)
+                                16'h0001: val <= 8; // CNT (0 = NULL)
+                                default: val <= 0; // UNK
+                            endcase
+                            ready <= 0;
                         end
-                        8'h15: begin // X
-                            val <= x;
-                            ready <= 0; 
-                        end
-                        8'h16: begin // REV
-                            x <= !x;
-                            ready <= 0; 
-                        end
-                        8'h17: begin // WIT
+                        8'h15: begin // WIT
                             if ((req && ack) && (rd == val)) begin
                                 req <= 0;
                                 ready <= 0; 
@@ -204,11 +205,11 @@ module NT12193_CU#(
                                 // Information
                                 mode <= 0; // Read
                                 dob <= 0; 
-                                addr <= val;
+                                addr <= prm;
                                 req <= 1;
                             end
                         end
-                        8'h18: begin // WITS
+                        8'h16: begin // WITS
                             if ((req && ack) && (rd == val)) begin
                                 req <= 0;
                                 ready <= 0; 
@@ -216,10 +217,11 @@ module NT12193_CU#(
                                 // Information
                                 mode <= 0; // Read
                                 dob <= 1; 
-                                addr <= val;
+                                addr <= prm;
                                 req <= 1;
                             end
                         end
+                        default: ready <= 0;
                     endcase
                 endcase
             endcase
@@ -227,5 +229,6 @@ module NT12193_CU#(
             p <= init;
             req <= 0;
             ready <= 0; 
+            x <= 0;
         end
 endmodule
